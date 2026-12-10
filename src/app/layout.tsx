@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { StickyCall } from "@/components/Shared";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Analytics } from "@/components/Analytics";
+import { CallClickTracker } from "@/components/CallClickTracker";
 import { QuoteAnchor } from "@/components/QuoteAnchor";
 import { JsonLd } from "@/components/JsonLd";
 import { PublicOnly } from "@/components/PublicOnly";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             /drafts keeps the site chrome but no tracking, so client reviews don't count as visits. */}
         <PublicOnly except={["/admin", "/drafts"]}>
           <Analytics />
+          <CallClickTracker />
         </PublicOnly>
         <PublicOnly>
           <QuoteAnchor />

@@ -1,4 +1,5 @@
-import { MongoClient, ObjectId, type Filter, type WithId } from "mongodb";
+import { ObjectId, type Filter, type WithId } from "mongodb";
+import { db } from "@/lib/mongo";
 
 export type EmailStatus = "pending" | "sent" | "failed" | "not_configured";
 
@@ -15,24 +16,9 @@ export type Lead = {
   calledAt?: Date | null;
 };
 
-// One client per server instance, reused across requests (and across hot reloads in dev).
-const g = globalThis as typeof globalThis & { _mongo?: Promise<MongoClient> };
-
-function client(uri: string) {
-  g._mongo ??= new MongoClient(uri, { serverSelectionTimeoutMS: 5000 })
-    .connect()
-    .catch((err) => {
-      g._mongo = undefined; // let the next request try again
-      throw err;
-    });
-  return g._mongo;
-}
-
 /** The leads collection, or null when MONGODB_URI is not set. The database is the one named in the URI. */
 async function leads() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) return null;
-  return (await client(uri)).db().collection<Lead>("leads");
+  return (await db())?.collection<Lead>("leads") ?? null;
 }
 
 /** Saves a lead. Never throws: the email still goes out if the database is down. */
