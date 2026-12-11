@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { site } from "@/lib/site";
 import { pageLabel, saveLead, setEmailStatus } from "@/lib/leads";
+import { attributionLabel, cleanAttribution, type Attribution } from "@/lib/attribution";
 
 export type QuoteState = { ok: boolean; message: string } | null;
 
@@ -45,6 +46,10 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
   const zip = clean(formData.get("zip"), 5).replace(/\D/g, "");
   const details = clean(formData.get("details"), 1500);
   const page = clean(formData.get("page"), 200);
+  let source: Attribution | undefined;
+  try {
+    source = cleanAttribution(JSON.parse(clean(formData.get("source"), 2000) || "null"));
+  } catch {}
 
   if (name.length < 2) return { ok: false, message: "Please enter your name." };
   if (digits.length < 10) return { ok: false, message: "Please enter a phone number we can call." };
@@ -61,6 +66,7 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
     ["ZIP", zip || "Not given"],
     ["Details", details || "None"],
     ["Request came from", page ? `${pageLabel(page)} on the website` : "The website"],
+    ...(source ? ([["How they found us", attributionLabel(source) || "Tagged link"]] as [string, string][]) : []),
     ["Time", new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })],
   ];
   const subject = `New lead: ${service}${zip ? `, ${zip}` : ""} · ${phone}`;
@@ -72,7 +78,8 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
     .join("")}</table></div>`;
 
   // Save first, so the lead is kept even if the email fails.
-  const leadId = await saveLead({ name, phone, service, zip, details, page });
+  // source is left out when unknown: the MongoDB driver would store undefined as null.
+  const leadId = await saveLead({ name, phone, service, zip, details, page, ...(source ? { source } : {}) });
 
   const key = process.env.RESEND_API_KEY;
   const to = (process.env.LEADS_TO_EMAIL ?? "").split(",").map((s) => s.trim()).filter(Boolean);

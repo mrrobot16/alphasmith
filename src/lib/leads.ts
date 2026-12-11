@@ -1,5 +1,6 @@
 import { ObjectId, type Filter, type WithId } from "mongodb";
 import { db } from "@/lib/mongo";
+import type { Attribution } from "@/lib/attribution";
 
 export type EmailStatus = "pending" | "sent" | "failed" | "not_configured";
 
@@ -10,6 +11,8 @@ export type Lead = {
   zip: string;
   details: string;
   page: string;
+  /** Ad click ID and UTM tags, when the visitor came from an ad or tagged link in the last 90 days. */
+  source?: Attribution;
   createdAt: Date;
   emailStatus: EmailStatus;
   /** When someone marked the lead as called from /admin. Missing or null = still to call. */

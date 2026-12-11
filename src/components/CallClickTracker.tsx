@@ -1,12 +1,21 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { currentAttribution } from "@/lib/attribution";
 
 /**
- * Sends every tap on a tel: link to /api/call-click, which stores it in MongoDB.
+ * Sends every tap on a tel: link to /api/call-click, which stores it in MongoDB with where the visitor came from.
  * Works without any analytics env vars. The server does nothing when MONGODB_URI is blank.
  */
 export function CallClickTracker() {
+  const pathname = usePathname();
+
+  // Saves the ad click ID or UTM tags from the landing URL, so a tap on a later page still counts for the ad.
+  useEffect(() => {
+    currentAttribution();
+  }, [pathname]);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="tel:"]');
@@ -19,6 +28,7 @@ export function CallClickTracker() {
         section: a.closest<HTMLElement>("[data-section]")?.dataset.section ?? "page",
         label,
         referrer: document.referrer && !document.referrer.includes(window.location.host) ? document.referrer : "",
+        source: currentAttribution(),
       });
       // sendBeacon survives the page handing off to the phone app; fetch keepalive is the fallback.
       const sent = navigator.sendBeacon?.("/api/call-click", new Blob([body], { type: "application/json" }));

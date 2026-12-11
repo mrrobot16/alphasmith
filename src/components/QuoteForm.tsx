@@ -1,15 +1,22 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { track, leadConversion } from "./Analytics";
 import { submitQuote, type QuoteState } from "@/app/actions";
+import { currentAttribution } from "@/lib/attribution";
 
 const services = ["Locksmith", "Garage doors", "Automatic gates", "Fencing", "Access control"];
 
 export function QuoteForm({ id = "quote" }: { id?: string }) {
   const pathname = usePathname();
   const [state, action, pending] = useActionState<QuoteState, FormData>(submitQuote, null);
+  // Ad click ID and UTM tags saved when the visitor landed, sent with the lead. Read after mount (browser only).
+  const [source, setSource] = useState("");
+  useEffect(() => {
+    const a = currentAttribution();
+    setSource(Object.keys(a).length ? JSON.stringify(a) : "");
+  }, [pathname]);
 
   useEffect(() => {
     if (state?.ok) track("generate_lead", { form: "quote" }, leadConversion);
@@ -25,6 +32,7 @@ export function QuoteForm({ id = "quote" }: { id?: string }) {
       </p>
 
       <input type="hidden" name="page" value={pathname} />
+      {source && <input type="hidden" name="source" value={source} />}
       {/* Honeypot: hidden from people, bots fill it in */}
       <input
         name="website"
