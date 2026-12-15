@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { site, cities, services } from "./site";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://alphalocksmithngarage.com";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.alphalocksmithngarage.com";
 
 export const localBusinessJsonLd = {
   "@context": "https://schema.org",
