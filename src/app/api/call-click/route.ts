@@ -1,4 +1,5 @@
 import { saveCallClick } from "@/lib/call-clicks";
+import { cleanAttribution } from "@/lib/attribution";
 
 // Best-effort per-IP limit (in memory, so it resets on cold starts). Keeps a script from filling the collection.
 const hits = new Map<string, number[]>();
@@ -37,6 +38,8 @@ export async function POST(req: Request) {
     referrer = body.referrer ? new URL(str(body.referrer, 500)).host : "";
   } catch {}
 
+  const source = cleanAttribution(body.source);
+
   try {
     await saveCallClick({
       page,
@@ -44,6 +47,8 @@ export async function POST(req: Request) {
       label: str(body.label, 80),
       device: /Mobi|Android|iPhone|iPad/i.test(user_agent) ? "mobile" : "desktop",
       referrer,
+      // Left out when unknown: the MongoDB driver would store undefined as null.
+      ...(source ? { source } : {}),
     });
   } catch (error) {
     console.error("[call-clicks] Could not save call click to MongoDB", error);

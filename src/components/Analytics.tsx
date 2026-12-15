@@ -3,6 +3,8 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { site } from "@/lib/site";
+import { CallTrackingNumber, FORWARDING_NUMBER_EVENT } from "./CallTrackingNumber";
 
 /**
  * Plug-and-play analytics. Set any of these env vars and everything below turns
@@ -10,6 +12,7 @@ import { useEffect } from "react";
  *
  *   NEXT_PUBLIC_GA_ID               GA4 measurement ID (events + conversions)
  *   NEXT_PUBLIC_GOOGLE_ADS_ID       Google Ads tag
+ *   NEXT_PUBLIC_ADS_PHONE_CONVERSION  Google Ads "calls from a website" conversion: ad visitors see a forwarding number
  *   NEXT_PUBLIC_CLARITY_ID          Microsoft Clarity project ID (visual click/scroll heatmaps + recordings)
  *   NEXT_PUBLIC_ANALYTICS_DEBUG     "true" logs every event to the browser console
  *
@@ -25,8 +28,19 @@ const DEBUG = process.env.NEXT_PUBLIC_ANALYTICS_DEBUG === "true";
 /** Optional Google Ads conversion labels, e.g. "AW-123456789/AbCdEf" */
 const ADS_CALL = process.env.NEXT_PUBLIC_ADS_CALL_CONVERSION;
 const ADS_LEAD = process.env.NEXT_PUBLIC_ADS_LEAD_CONVERSION;
+/**
+ * Optional "Calls from a website" conversion, e.g. "AW-123456789/GhIjKl". Google swaps in a forwarding number
+ * for visitors from an ad and counts the calls to it that last long enough (set in Google Ads). A tap on the
+ * number is not a call, so with this on, keep the ADS_CALL tap conversion as Secondary in Google Ads.
+ */
+const ADS_PHONE = process.env.NEXT_PUBLIC_ADS_PHONE_CONVERSION;
 
-const ENABLED = Boolean(GA_ID || ADS_ID || CLARITY_ID || DEBUG);
+const ENABLED = Boolean(GA_ID || ADS_ID || ADS_PHONE || CLARITY_ID || DEBUG);
+
+/** gtag config for the phone snippet. Its callback hands the forwarding number to CallTrackingNumber. */
+const phoneConfig = ADS_PHONE
+  ? `gtag('config',${JSON.stringify(ADS_PHONE)},{phone_conversion_number:${JSON.stringify(site.phone)},phone_conversion_callback:function(d,m){window.__alphaCallNumber={display:d,dial:m};window.dispatchEvent(new Event(${JSON.stringify(FORWARDING_NUMBER_EVENT)}))}});`
+  : "";
 
 type Gtag = (...args: unknown[]) => void;
 type Clarity = (...args: unknown[]) => void;
@@ -187,7 +201,7 @@ export function Analytics() {
     };
   }, [pathname]);
 
-  const gtagId = GA_ID ?? ADS_ID;
+  const gtagId = GA_ID ?? ADS_ID ?? ADS_PHONE?.split("/")[0];
 
   return (
     <>
@@ -198,8 +212,9 @@ export function Analytics() {
             {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());${[GA_ID, ADS_ID]
               .filter(Boolean)
               .map((id) => `gtag('config','${id}');`)
-              .join("")}`}
+              .join("")}${phoneConfig}`}
           </Script>
+          {ADS_PHONE && <CallTrackingNumber />}
         </>
       )}
       {CLARITY_ID && (

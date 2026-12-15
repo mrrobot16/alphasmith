@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminConfigured, isAdmin } from "@/lib/admin-auth";
+import { attributionLabel } from "@/lib/attribution";
 import { LEADS_PAGE_SIZE, LEAD_VIEWS, listLeads, pageLabel, type EmailStatus, type LeadView } from "@/lib/leads";
 import { LoginForm } from "./LoginForm";
 import { AutoRefresh } from "./AutoRefresh";
@@ -118,6 +119,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-small text-muted">
                     From: {lead.page ? pageLabel(lead.page) : "The website"}
+                    {lead.source && <> · {attributionLabel(lead.source) || "Tagged link"}</>}
                     {lead.calledAt && <> · Called {when(lead.calledAt)}</>}
                   </p>
                   <form action={markCalled}>

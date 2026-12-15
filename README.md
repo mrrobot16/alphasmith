@@ -89,6 +89,7 @@ Setting a key turns the matching tracking on. Leaving all of them blank loads no
 | `NEXT_PUBLIC_GOOGLE_ADS_ID` | Google Ads tag, e.g. `AW-123456789` |
 | `NEXT_PUBLIC_ADS_CALL_CONVERSION` | Ads conversion for a phone tap, e.g. `AW-123456789/AbCdEf` |
 | `NEXT_PUBLIC_ADS_LEAD_CONVERSION` | Ads conversion for a quote form lead, e.g. `AW-123456789/GhIjKl` |
+| `NEXT_PUBLIC_ADS_PHONE_CONVERSION` | Ads "Calls from a website" conversion, e.g. `AW-123456789/QrStUv`. Visitors who came from an ad see a Google forwarding number that rings the same phone, so Ads counts real calls (and their length), not taps. Everyone else sees the normal number. With this on, set the phone tap conversion to Secondary in Google Ads so calls aren't counted twice. |
 | `NEXT_PUBLIC_CLARITY_ID` | Microsoft Clarity: visual click and scroll heatmaps and session recordings (free) |
 | `NEXT_PUBLIC_ANALYTICS_DEBUG` | Set to `true` to log every tracked event in the browser console |
 

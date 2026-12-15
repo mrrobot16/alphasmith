@@ -1,4 +1,5 @@
 import { db } from "@/lib/mongo";
+import type { Attribution } from "@/lib/attribution";
 
 /** One tap or click on a call button (any tel: link on the public site). A tap is not an answered call. */
 export type CallClick = {
@@ -11,6 +12,8 @@ export type CallClick = {
   device: "mobile" | "desktop";
   /** Site that sent the visitor, from document.referrer, or "" for direct. */
   referrer: string;
+  /** Ad click ID and UTM tags, when the visitor came from an ad or tagged link in the last 90 days. */
+  source?: Attribution;
   createdAt: Date;
 };
 
