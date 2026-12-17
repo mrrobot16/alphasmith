@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { site, homeReviews } from "@/lib/site";
 import { cityServicePath, getServiceBySlug, type ServicePageConfig } from "@/lib/services";
-import { cityHref, getCity, type City } from "@/lib/cities";
+import { cityHref, getCityByName, type City } from "@/lib/cities";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
 import { TrustBar, Hero, Faq } from "./Shared";
 import { Hours } from "./Hours";
@@ -35,13 +35,14 @@ export function ServicePage({
   const parent = c.parent ? getServiceBySlug(c.parent) : undefined;
   const crumbs = [
     { name: "Home", path: "/" },
-    { name: city.name, path: `/locations/${city.slug}` },
+    ...(city.hasCityHub ? [{ name: city.name, path: `/locations/${city.slug}` }] : []),
     ...(parent ? [{ name: parent.crumbs.label, path: cityServicePath(city.slug, parent.slug) }] : []),
   ];
-  // Nearby cities, each linking to the same service in that city.
+  // Nearby focus cities: link to the matching service page if that city has one, otherwise its city hub.
   const areas = city.nearby.map((a) => {
-    const other = getCity(cityHref(a)?.split("/").pop() ?? "");
-    return { label: a, href: other ? linkFor(other.slug, c.slug) : undefined };
+    const other = getCityByName(a);
+    const href = other?.hasServicePages ? linkFor(other.slug, c.slug) : cityHref(a);
+    return { label: a, href };
   });
   return (
     <>
