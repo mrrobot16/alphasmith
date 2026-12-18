@@ -18,6 +18,9 @@ export const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 /** Lowercase, hyphenated URL slugs (e.g. "garage-door-spring-safety"). */
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Reserved route segments under `/blog/` that cannot be used as article slugs. */
+const RESERVED_SLUGS = new Set(["drafts"]);
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type BlogPostFrontmatter = {
@@ -49,9 +52,11 @@ export type BlogPost = BlogPostSummary & {
   content: string;
 };
 
-export const isValidSlug = (slug: string): boolean => SLUG_RE.test(slug);
+export const isValidSlug = (slug: string): boolean => SLUG_RE.test(slug) && !RESERVED_SLUGS.has(slug);
 
 export const blogPath = (slug: string): string => `/blog/${slug}`;
+
+export const blogDraftPath = (slug: string): string => `/blog/drafts/${slug}`;
 
 /** Formats a YYYY-MM-DD string in UTC so timezone offsets never shift the day. */
 export function formatBlogDate(isoDate: string): string {
@@ -137,7 +142,9 @@ function parsePostFile(fileName: string): BlogPost {
   const slug = optionalString(data.slug, "slug", fileName) ?? fileSlug;
   if (!isValidSlug(slug)) {
     throw new Error(
-      `[blog] ${fileName}: slug "${slug}" must be lowercase alphanumeric words separated by single hyphens (e.g. "how-to-rekey-a-lock").`,
+      RESERVED_SLUGS.has(slug)
+        ? `[blog] ${fileName}: slug "${slug}" is reserved and cannot be used.`
+        : `[blog] ${fileName}: slug "${slug}" must be lowercase alphanumeric words separated by single hyphens (e.g. "how-to-rekey-a-lock").`,
     );
   }
 
@@ -246,4 +253,15 @@ export function getPostBySlug(slug: string, { includeDrafts = false }: { include
 /** Slugs of all published posts, for Next.js `generateStaticParams`. */
 export function getPostSlugs(): string[] {
   return getAllPosts().map((p) => p.slug);
+}
+
+/** Returns metadata for `draft: true` posts only, newest first, for `/blog/drafts`. */
+export function getDraftPosts(): BlogPostSummary[] {
+  return getAllPosts({ includeDrafts: true }).filter((p) => p.draft);
+}
+
+/** Returns a single `draft: true` post by slug, or null if not found or already published. */
+export function getDraftPostBySlug(slug: string): BlogPost | null {
+  const post = getPostBySlug(slug, { includeDrafts: true });
+  return post?.draft ? post : null;
 }

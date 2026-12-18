@@ -47,8 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {hoursScript && <script dangerouslySetInnerHTML={{ __html: hoursScript }} />}
       </head>
       <body>
-        {/* /admin shows customers' details, so it gets no site chrome and no tracking (Clarity records sessions). */}
-        <PublicOnly>
+        {/* /admin shows customers' details, so it gets no site chrome and no tracking (Clarity records sessions).
+            /blog/drafts keeps the site chrome but no tracking, so internal/client reviews don't count as visits. */}
+        <PublicOnly except={["/admin", "/blog/drafts"]}>
           <Analytics />
           <CallClickTracker />
         </PublicOnly>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { blogPath, formatBlogDate, type BlogPost } from "@/lib/blog";
+import { blogDraftPath, blogPath, formatBlogDate, type BlogPost } from "@/lib/blog";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { cityServicePath, getServiceBySlug } from "@/lib/services";
 import { site } from "@/lib/site";
@@ -8,21 +8,25 @@ import { PhoneIcon } from "./Icons";
 import { JsonLd } from "./JsonLd";
 import { MdxContent } from "./MdxContent";
 
-export async function BlogPostPage({ post }: { post: BlogPost }) {
-  const path = blogPath(post.slug);
+export async function BlogPostPage({ post, isDraft = false }: { post: BlogPost; isDraft?: boolean }) {
+  const path = isDraft ? blogDraftPath(post.slug) : blogPath(post.slug);
+  const indexHref = isDraft ? "/blog/drafts" : "/blog";
+  const indexLabel = isDraft ? "Blog drafts" : "Blog";
   const related = post.relatedServices
     .map((slug) => getServiceBySlug(slug))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   return (
     <>
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Blog", path: "/blog" },
-          { name: post.title, path },
-        ])}
-      />
+      {!isDraft && (
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path },
+          ])}
+        />
+      )}
 
       <nav aria-label="Breadcrumb" className="border-b border-line text-small text-muted">
         <ol className="wrap flex flex-wrap gap-2 py-3">
@@ -33,8 +37,8 @@ export async function BlogPostPage({ post }: { post: BlogPost }) {
           </li>
           <li aria-hidden>·</li>
           <li>
-            <Link href="/blog" className="hover:text-ink">
-              Blog
+            <Link href={indexHref} className="hover:text-ink">
+              {indexLabel}
             </Link>
           </li>
           <li aria-hidden>·</li>
@@ -132,8 +136,8 @@ export async function BlogPostPage({ post }: { post: BlogPost }) {
         </aside>
 
         <div className="mt-10 max-w-[44rem]">
-          <Link href="/blog" className="text-body font-semibold text-orange hover:underline">
-            ← Back to all articles
+          <Link href={indexHref} className="text-body font-semibold text-orange hover:underline">
+            {isDraft ? "← Back to all blog drafts" : "← Back to all articles"}
           </Link>
         </div>
       </article>

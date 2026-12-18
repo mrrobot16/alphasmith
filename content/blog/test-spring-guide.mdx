@@ -1,0 +1,45 @@
+---
+# Copy this file to `content/blog/<your-hyphenated-slug>.mdx` and set `draft: false` when ready to publish.
+# Files starting with `_` are ignored by the blog loader.
+title: "Replace With Your Post Title"
+description: "One-to-two sentence meta description (140-160 characters) summarizing the post for search results."
+# Optional: defaults to the filename without `.mdx`. Must be lowercase alphanumeric words joined by single hyphens.
+# slug: "custom-hyphenated-slug"
+publishedAt: "2026-12-17"
+# updatedAt: "2026-12-18"
+author: "Alpha Locksmith & Garage"
+category: "Garage Doors"
+# Optional cover image in `/public`. If `image` is set, `imageAlt` is required.
+image: "/work/gallery/garage-doors-1.jpg"
+imageAlt: "Technician inspecting a residential garage door torsion spring and track"
+tags:
+  - "Portland"
+  - "Garage Doors"
+# Optional: must match slugs in `src/lib/services.ts`
+# Valid values: locksmith, garage-doors, garage-door-spring-repair, automatic-gates, access-control, fencing
+relatedServices:
+  - "garage-doors"
+  - "garage-door-spring-repair"
+draft: false
+---
+
+Start with a concise opening paragraph. The page template renders the single `<h1>` from frontmatter `title`, so begin body sections with `##` and `###`.
+
+## First main section
+
+Write practical, plain-English guidance here. Internal links like [garage door spring repair in Portland](/locations/portland/service/garage-door-spring-repair) automatically use Next.js `<Link>`.
+
+<Callout title="Safety note" variant="warning">
+  Garage door torsion springs hold high tension. Never attempt to unwind or adjust a broken spring yourself.
+</Callout>
+
+### Sub-section example
+
+- Keep paragraphs concise and readable on phones.
+- Use `<BlogImage>` for photos with captions, or standard Markdown images with descriptive alt text.
+
+<BlogImage
+  src="/work/gallery/locksmith-1.jpg"
+  alt="Alpha technician installing new door lock hardware"
+  caption="Always provide descriptive alt text so every image is accessible and indexed cleanly."
+/>
