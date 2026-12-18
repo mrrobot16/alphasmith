@@ -24,12 +24,9 @@ function Rich({ text }: { text: string }) {
 export function ServicePage({
   c,
   city,
-  linkFor = cityServicePath,
 }: {
   c: ServicePageConfig;
   city: City;
-  /** Where a service links to in a given city; undefined shows it as plain text. Draft pages pass their own. */
-  linkFor?: (citySlug: string, serviceSlug: string) => string | undefined;
 }) {
   const pagePath = cityServicePath(city.slug, c.slug);
   const parent = c.parent ? getServiceBySlug(c.parent) : undefined;
@@ -41,7 +38,7 @@ export function ServicePage({
   // Nearby focus cities: link to the matching service page if that city has one, otherwise its city hub.
   const areas = city.nearby.map((a) => {
     const other = getCityByName(a);
-    const href = other?.hasServicePages ? linkFor(other.slug, c.slug) : cityHref(a);
+    const href = other?.hasServicePages ? cityServicePath(other.slug, c.slug) : cityHref(a);
     return { label: a, href };
   });
   return (
@@ -199,7 +196,7 @@ export function ServicePage({
           {c.near ? <h3 className="mt-10 text-sub">Related services</h3> : <h2 className="h-section">Related services</h2>}
           <ul className="mt-4 flex flex-wrap gap-2">
             {c.related.map((r) => {
-              const href = r.slug ? linkFor(city.slug, r.slug) : undefined;
+              const href = r.slug ? cityServicePath(city.slug, r.slug) : undefined;
               return (
                 <li key={r.label}>
                   {href ? <Link href={href} className="chip">{r.label}</Link> : <span className="chip">{r.label}</span>}
