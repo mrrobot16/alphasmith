@@ -106,21 +106,21 @@ export const work: WorkItem[] = [
   { cat: "Access control", caption: "Key switch control", src: "/work/gallery/access-control-4.jpg" },
 ];
 
+/** Primary SEO focus cities (Portland + 9 core metro suburbs). Shown directly on the homepage and in JSON-LD areaServed. */
 export const cities = [
   "Portland",
-  "Hillsboro",
+  "Wilsonville",
+  "Lake Oswego",
+  "West Linn",
   "Beaverton",
   "Tigard",
   "Tualatin",
-  "Lake Oswego",
-  "Milwaukie",
+  "Hillsboro",
+  "Oregon City",
   "Happy Valley",
-  "Gresham",
-  "West Linn",
-  "Wilsonville",
 ];
 
-/** Other places we travel to. Shown behind the "+22 more" button; they do not have their own pages yet. */
+/** Other places we travel to. Shown behind the "+23 more" button as coverage-only chips (no standalone pages). */
 export const moreCities = [
   "Aloha",
   "Aurora",
@@ -128,12 +128,13 @@ export const moreCities = [
   "Estacada",
   "Forest Grove",
   "Government Camp",
+  "Gresham",
   "Hood Village",
   "Keizer",
   "McMinnville",
+  "Milwaukie",
   "Molalla",
   "Newberg",
-  "Oregon City",
   "Rhododendron",
   "Salem",
   "Sandy",
@@ -159,7 +160,7 @@ export const homeFaqs: { q: string; a: string; afterHours?: string | null }[] = 
   },
   {
     q: "What areas do you serve around Portland?",
-    a: "We serve Portland metro and nearby communities, including Beaverton, Hillsboro, Tigard, Tualatin, Lake Oswego, Gresham, and Wilsonville. If you’re outside those areas, call with your ZIP code and the service you need so we can confirm coverage. Most likely we can help.",
+    a: "We serve Portland and nearby communities including Wilsonville, Lake Oswego, West Linn, Beaverton, Tigard, Tualatin, Hillsboro, Oregon City, and Happy Valley. If you’re outside those areas, call with your ZIP code and the service you need so we can confirm coverage. Most likely we can help.",
   },
   {
     q: "What services do you offer for homes and businesses?",

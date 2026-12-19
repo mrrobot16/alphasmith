@@ -1,15 +1,22 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { servicePages, cityServicePath } from "@/lib/services";
-import { cityPages } from "@/lib/cities";
+import { cityHubPages, servicePageCities } from "@/lib/cities";
 
-// The plain service pages are canonical to their Portland versions, so only the city versions are listed.
-const paths = [
-  "/",
-  ...cityPages.map((c) => `/locations/${c.slug}`),
-  ...cityPages.flatMap((c) => servicePages.map((s) => cityServicePath(c.slug, s.slug))),
+const lastModified = new Date();
+
+// Core 16-page SEO footprint: homepage (Portland), 6 core service pages, and 9 focus suburb hubs.
+const entries: { path: string; priority: number }[] = [
+  { path: "/", priority: 1 },
+  ...servicePageCities.flatMap((c) => servicePages.map((s) => ({ path: cityServicePath(c.slug, s.slug), priority: 0.9 }))),
+  ...cityHubPages.map((c) => ({ path: `/locations/${c.slug}`, priority: 0.8 })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return paths.map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "monthly", priority: p === "/" ? 1 : 0.7 }));
+  return entries.map(({ path, priority }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority,
+  }));
 }

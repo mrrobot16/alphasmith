@@ -48,8 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {/* /admin shows customers' details, so it gets no site chrome and no tracking (Clarity records sessions).
-            /drafts keeps the site chrome but no tracking, so client reviews don't count as visits. */}
-        <PublicOnly except={["/admin", "/drafts"]}>
+            /blog/drafts keeps the site chrome but no tracking, so internal/client reviews don't count as visits. */}
+        <PublicOnly except={["/admin", "/blog/drafts"]}>
           <Analytics />
           <CallClickTracker />
         </PublicOnly>
