@@ -30,16 +30,14 @@ export function CityPage({ city }: { city: City }) {
         <ol className="wrap flex gap-2 py-3">
           <li><Link href="/" className="hover:text-ink">Home</Link></li>
           <li aria-hidden>·</li>
-          <li><Link href="/#service-area" className="hover:text-ink">Locations</Link></li>
-          <li aria-hidden>·</li>
           <li className="text-ink" aria-current="page">{name}</li>
         </ol>
       </nav>
 
       <Hero badge={<Hours open={`Serving ${name} · Open 24/7`} closed={`Serving ${name}`} />} title="Locksmith & garage door service" accent={`in ${name}, ${state}`}>
         <p className="mt-6 max-w-[36rem] text-body leading-relaxed text-muted">
-          Locked out, broken garage door, or a gate that won&apos;t close? Alpha serves homes and businesses in {name},
-          day or night.
+          {city.localIntro ??
+            `Locked out, broken garage door, or a gate that won't close? Alpha serves homes and businesses in ${name}, day or night.`}
         </p>
         <ul className="mt-5 space-y-2 text-body">
           {[
@@ -60,14 +58,14 @@ export function CityPage({ city }: { city: City }) {
         <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {serviceCards.map((s) => {
             const Icon = serviceIcons[s.icon];
-            const href = cityServicePath(city.slug, s.slug);
+            const href = city.hasServicePages ? cityServicePath(city.slug, s.slug) : cityServicePath("portland", s.slug);
             return (
               <li key={s.slug} className="card flex flex-col p-5">
                 <Icon className="size-5 text-orange" />
                 <h3 className="mt-4 text-title">{s.title}</h3>
                 <p className="mt-2 flex-1 text-body leading-relaxed text-muted">{s.body.replace(/\.$/, "")} in {name}.</p>
                 <Link href={href} className="mt-4 text-body font-bold text-orange hover:underline">
-                  {s.cta}&nbsp;in&nbsp;{name.replace(/ /g, " ")}&nbsp;→
+                  {city.hasServicePages ? `${s.cta} in ${name}` : s.title}&nbsp;→
                 </Link>
               </li>
             );
@@ -80,10 +78,19 @@ export function CityPage({ city }: { city: City }) {
           <div>
             <h2 className="h-section">Your local {name} team</h2>
             <p className="mt-4 text-body leading-relaxed text-muted">
-              Alpha serves homes and businesses in {name} and nearby {nearbyText}. Call any time, day or night, and you
-              talk to the team that does the work: lockouts, rekeys and lock changes, garage doors and springs, automatic
-              gates, fences and access control.
+              {city.localNote ??
+                `Alpha serves homes and businesses in ${name} and nearby ${nearbyText}. Call any time, day or night, and you talk to the team that does the work: lockouts, rekeys and lock changes, garage doors and springs, automatic gates, fences and access control.`}
             </p>
+            {city.neighborhoods && city.neighborhoods.length > 0 && (
+              <>
+                <h3 className="mt-6 text-title">{name} areas we cover</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {city.neighborhoods.map((n) => (
+                    <li key={n} className="chip">{n}</li>
+                  ))}
+                </ul>
+              </>
+            )}
             <h3 className="mt-6 text-title">ZIP codes we serve</h3>
             <ul className="mt-3 flex flex-wrap gap-2">{city.zips.map((z) => (<li key={z} className="chip">{z}</li>))}</ul>
           </div>
@@ -93,14 +100,14 @@ export function CityPage({ city }: { city: City }) {
 
       <section data-section="recent_jobs" className="py-8 sm:py-14">
         <div className="wrap">
-          <h2 className="h-section">Recent jobs near you</h2>
+          <h2 className="h-section">Recent jobs</h2>
           <RecentJobs name={name} />
         </div>
       </section>
 
       <section id="reviews" data-section="reviews" className="bg-bg-alt py-8 sm:py-14">
         <div className="wrap">
-          <ReviewsCarousel items={homeReviews} title={`What ${name} customers say`} />
+          <ReviewsCarousel items={homeReviews} />
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServicePage } from "@/components/ServicePage";
-import { cityPages, getCity } from "@/lib/cities";
+import { servicePageCities, getCity } from "@/lib/cities";
 import { cityServicePath, getServiceBySlug, localizeService, servicePages } from "@/lib/services";
 import { pageMeta } from "@/lib/seo";
 
@@ -10,13 +10,13 @@ export const dynamicParams = false;
 type Params = Promise<{ city: string; service: string }>;
 
 export function generateStaticParams() {
-  return cityPages.flatMap((c) => servicePages.map((s) => ({ city: c.slug, service: s.slug })));
+  return servicePageCities.flatMap((c) => servicePages.map((s) => ({ city: c.slug, service: s.slug })));
 }
 
 function resolve(city: string, service: string) {
   const ct = getCity(city);
   const sv = getServiceBySlug(service);
-  return ct && sv ? { city: ct, service: localizeService(sv, ct) } : null;
+  return ct?.hasServicePages && sv ? { city: ct, service: localizeService(sv, ct) } : null;
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
